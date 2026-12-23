@@ -1,0 +1,314 @@
+<!-- HANGING ID BADGE: paste this whole block into a custom code element -->
+<style>
+  .lnyd {
+    /* ===== BRAND COLORS AND SIZE ===== */
+    --lnyd-bg: #f3f1ea;
+    --lnyd-card: #fffdf8;
+    --lnyd-ink: #1d1c1a;
+    --lnyd-accent: #d8432b;
+    --lnyd-height: clamp(560px, 80vh, 720px);
+    --lnyd-w: clamp(170px, 56cqi, 260px);   /* card width */
+    /* ================================= */
+    position: relative; overflow: hidden; container-type: inline-size;
+    width: 100%; height: var(--lnyd-height);
+    background: var(--lnyd-bg); color: var(--lnyd-ink);
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  }
+  .lnyd-rope { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .lnyd-strap, .lnyd-stitch { fill: none; stroke-linecap: round; }
+  .lnyd-strap { stroke: var(--lnyd-accent); stroke-width: 14; }
+  .lnyd-stitch { stroke: var(--lnyd-card); stroke-width: 1.5; stroke-dasharray: 4 5; opacity: .7; }
+
+  .lnyd .lnyd-card, .lnyd-shadow {
+    position: absolute; top: 90px; left: calc(50% - var(--lnyd-w) / 2);
+    width: var(--lnyd-w); height: calc(var(--lnyd-w) * 1.45);
+    transform-origin: 50% 0;
+  }
+  .lnyd.lnyd-on .lnyd-card, .lnyd.lnyd-on .lnyd-shadow { top: 0; left: 0; }
+  .lnyd-shadow { border-radius: 16px; background: #000; opacity: 0; filter: blur(18px); pointer-events: none; }
+  .lnyd.lnyd-on .lnyd-shadow { opacity: .2; }
+
+  .lnyd .lnyd-card {
+    display: block; margin: 0; padding: 0; border: 0; background: none;
+    font: inherit; font-size: calc(var(--lnyd-w) / 16); color: inherit;
+    perspective: 900px; cursor: grab; touch-action: none;
+    user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+  }
+  .lnyd .lnyd-card:active { cursor: grabbing; }
+  .lnyd .lnyd-card:focus-visible { outline: 3px solid var(--lnyd-ink); outline-offset: 5px; border-radius: 16px; }
+  .lnyd.lnyd-still .lnyd-card { cursor: pointer; touch-action: auto; }
+  .lnyd-card::before {   /* metal clip */
+    content: ""; position: absolute; z-index: 2; top: -10px; left: calc(50% - 13px);
+    width: 26px; height: 30px; border-radius: 6px;
+    background: linear-gradient(100deg, #8d8d8d, #eee 45%, #999);
+    transform: translateZ(1px);
+  }
+  .lnyd-flip {
+    display: block; position: relative; width: 100%; height: 100%;
+    transform-style: preserve-3d; transition: transform .6s cubic-bezier(.3,.7,.2,1);
+  }
+  .lnyd-flipped .lnyd-flip { transform: rotateY(180deg); }
+  .lnyd-face {
+    position: absolute; inset: 0; box-sizing: border-box; overflow: hidden;
+    display: flex; flex-direction: column; padding: 1.9em 1em 1em;
+    background: var(--lnyd-card); border: 1px solid rgba(0,0,0,.14); border-radius: 16px;
+    text-align: left; line-height: 1.15;
+    backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  }
+  .lnyd-back { transform: rotateY(180deg); background: var(--lnyd-ink); color: var(--lnyd-card); justify-content: space-between; }
+  .lnyd-photo {
+    position: relative; flex: 1; min-height: 0; overflow: hidden; border-radius: 8px;
+    background: var(--lnyd-accent); display: flex; align-items: center; justify-content: center;
+  }
+  .lnyd-initials { font-size: 4em; font-weight: 700; color: var(--lnyd-card); }
+  .lnyd-photo img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; pointer-events: none; }
+  .lnyd-photo::after {   /* glossy sheen */
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(115deg, transparent 35%, rgba(255,255,255,.4) 50%, transparent 65%);
+    background-size: 250% 100%; background-position: var(--lnyd-sheen, 50%) 0;
+  }
+  .lnyd-name { display: block; margin-top: .5em; font-size: 1.6em; font-weight: 700; letter-spacing: -.03em; overflow-wrap: break-word; }
+  .lnyd-role { display: block; }
+  .lnyd-brand { display: block; margin-top: .9em; padding-top: .7em; border-top: 2px solid var(--lnyd-accent); font-size: .75em; }
+  .lnyd-msg { display: block; font-size: 1.5em; font-weight: 700; letter-spacing: -.02em; }
+  .lnyd-stat { display: flex; justify-content: space-between; align-items: baseline; padding: .5em 0; border-top: 1px solid rgba(255,255,255,.25); }
+  .lnyd-stat b { font-size: 1.8em; }
+  .lnyd-hint { position: absolute; bottom: 10px; left: 0; right: 0; margin: 0; text-align: center; font-size: 13px; opacity: .65; pointer-events: none; }
+  @media (prefers-reduced-motion: reduce) { .lnyd-flip { transition: none; } }
+</style>
+
+<div class="lnyd" data-lnyd>
+  <div class="lnyd-shadow" aria-hidden="true"></div>
+  <svg class="lnyd-rope" aria-hidden="true"><path class="lnyd-strap"/><path class="lnyd-stitch"/></svg>
+  <button type="button" class="lnyd-card" aria-label="ID badge. Activate to flip.">
+    <span class="lnyd-flip">
+      <span class="lnyd-face lnyd-front">
+        <span class="lnyd-photo">
+          <span class="lnyd-initials">ID</span>
+          <img src="[IMAGE URL]" alt="" draggable="false">
+        </span>
+        <span class="lnyd-name">[NAME]</span>
+        <span class="lnyd-role">[ROLE]</span>
+        <span class="lnyd-brand">[BRAND] · all-access pass</span>
+      </span>
+      <span class="lnyd-face lnyd-back">
+        <span class="lnyd-msg">[BACK MESSAGE]</span>
+        <span>
+          <span class="lnyd-stat"><span>[Stat one]</span> <b>00</b></span>
+          <span class="lnyd-stat"><span>[Stat two]</span> <b>00</b></span>
+          <span class="lnyd-stat"><span>[Stat three]</span> <b>00</b></span>
+        </span>
+      </span>
+    </span>
+  </button>
+  <p class="lnyd-hint">drag · throw · tap to flip</p>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ===== PHYSICS ===== */
+  var SEGMENTS = 12, ITERATIONS = 18, STEP = 1 / 60;
+  var GRAVITY = 2200;      // px per second squared
+  var DAMPING = 0.978;     // velocity kept each step
+  var BREEZE = 90;         // px per second squared
+  var END_MASS = 4;        // card weight relative to a rope point
+  var ROPE_RATIO = 0.32;   // strap length as a share of area height
+  var MAX_THROW = 45;      // px per step
+  var TURN = 0.25;         // how fast the card follows the strap, 0 to 1
+  var TAP = 8;             // px of movement that turns a tap into a drag
+
+  function setup(root) {
+    if (root.__lnydDone) return;
+    root.__lnydDone = true;
+
+    var card = root.querySelector(".lnyd-card"),
+        shadow = root.querySelector(".lnyd-shadow"),
+        strap = root.querySelector(".lnyd-strap"),
+        stitch = root.querySelector(".lnyd-stitch"),
+        photo = root.querySelector(".lnyd-photo"),
+        img = photo.querySelector("img"),
+        hint = root.querySelector(".lnyd-hint"),
+        motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    var pts = [], W = 0, H = 0, cw = 0, L = 0, angle = 0, time = 0,
+        acc = 0, last = null, raf = 0, visible = true,
+        drag = null, dragged = false;
+
+    /* Photo fallback and screen reader label */
+    function text(sel) { return root.querySelector(sel).textContent.trim(); }
+    function label() {
+      var back = card.classList.contains("lnyd-flipped");
+      var stats = Array.prototype.map.call(root.querySelectorAll(".lnyd-stat"), function (s) {
+        return s.textContent.trim();
+      }).join(", ");
+      card.setAttribute("aria-label", (back
+        ? "Badge back. " + text(".lnyd-msg") + ". " + stats
+        : "Badge front. " + text(".lnyd-name") + ", " + text(".lnyd-role") + ", " + text(".lnyd-brand"))
+        + ". Activate to flip.");
+    }
+    function noPhoto() { img.style.display = "none"; }
+    img.addEventListener("error", noPhoto);
+    if (img.complete && !img.naturalWidth) noPhoto();
+    root.querySelector(".lnyd-initials").textContent =
+      text(".lnyd-name").replace(/[^\p{L}\p{N}\s]/gu, "").split(/\s+/).slice(0, 2)
+        .map(function (w) { return w.charAt(0); }).join("").toUpperCase();
+    label();
+
+    function reset() {
+      W = root.clientWidth; H = root.clientHeight; cw = card.offsetWidth;
+      L = Math.max(60, Math.min(H * ROPE_RATIO, H - card.offsetHeight - 50));
+      var tilt = motion.matches ? 0 : 0.35;   // starting swing
+      pts = [];
+      for (var i = 0; i <= SEGMENTS; i++) {
+        var d = L * i / SEGMENTS;
+        var x = W / 2 + Math.sin(tilt) * d, y = Math.cos(tilt) * d;
+        pts.push({ x: x, y: y, px: x, py: y });
+      }
+      angle = -tilt; drag = null; acc = 0;
+    }
+
+    function step() {
+      var seg = L / SEGMENTS, end = pts[SEGMENTS], i, k, p;
+      time += STEP;
+      var wind = BREEZE * (Math.sin(time * 0.7) + 0.5 * Math.sin(time * 1.9 + 1.3));
+
+      for (i = 1; i <= SEGMENTS; i++) {
+        p = pts[i];
+        var vx = (p.x - p.px) * DAMPING, vy = (p.y - p.py) * DAMPING;
+        p.px = p.x; p.py = p.y;
+        p.x += vx + wind * STEP * STEP;
+        p.y += vy + GRAVITY * STEP * STEP;
+      }
+
+      if (drag && dragged) {   // pin the end to the finger, within strap length
+        var tx = drag.x - drag.ox, ty = drag.y - drag.oy;
+        var dx = tx - W / 2, len = Math.hypot(dx, ty);
+        if (len > L) { tx = W / 2 + dx * L / len; ty *= L / len; }
+        end.x = tx; end.y = ty;
+      }
+
+      for (k = 0; k < ITERATIONS; k++) {
+        for (i = 0; i < SEGMENTS; i++) {
+          var a = pts[i], b = pts[i + 1];
+          var ex = b.x - a.x, ey = b.y - a.y, dist = Math.hypot(ex, ey) || 0.001;
+          var wa = i === 0 ? 0 : 1;
+          var wb = i + 1 < SEGMENTS ? 1 : (drag && dragged ? 0 : 1 / END_MASS);
+          if (!(wa + wb)) continue;
+          var f = (dist - seg) / dist / (wa + wb);
+          a.x += ex * f * wa; a.y += ey * f * wa;
+          b.x -= ex * f * wb; b.y -= ey * f * wb;
+        }
+      }
+
+      // Hard limit so a fast throw can't stretch the strap
+      var far = Math.hypot(end.x - W / 2, end.y);
+      if (far > L) { end.x = W / 2 + (end.x - W / 2) * L / far; end.y *= L / far; }
+
+      var prev = pts[SEGMENTS - 1];
+      var target = -Math.atan2(end.x - prev.x, end.y - prev.y);
+      target = Math.max(-1.4, Math.min(1.4, target));
+      angle += (target - angle) * TURN;
+    }
+
+    function render(alpha) {
+      var q = pts.map(function (p) {   // interpolate for smooth high refresh screens
+        return { x: p.px + (p.x - p.px) * alpha, y: p.py + (p.y - p.py) * alpha };
+      });
+      var d = "M" + q[0].x + " " + q[0].y;
+      for (var i = 1; i < SEGMENTS; i++) {
+        d += " Q" + q[i].x + " " + q[i].y + " " +
+             (q[i].x + q[i + 1].x) / 2 + " " + (q[i].y + q[i + 1].y) / 2;
+      }
+      var e = q[SEGMENTS];
+      d += " L" + e.x + " " + e.y;
+      strap.setAttribute("d", d);
+      stitch.setAttribute("d", d);
+      var x = e.x - cw / 2, lean = (e.x - W / 2) * 0.1;
+      card.style.transform = "translate3d(" + x + "px," + e.y + "px,0) rotate(" + angle + "rad)";
+      shadow.style.transform = "translate3d(" + (x + 8 + lean) + "px," + (e.y + 20) + "px,0) rotate(" + angle + "rad)";
+      photo.style.setProperty("--lnyd-sheen", (50 + angle * 110) + "%");
+    }
+
+    function frame(now) {
+      if (last !== null) acc += Math.min((now - last) / 1000, 0.25);
+      last = now;
+      while (acc >= STEP) { step(); acc -= STEP; }
+      render(acc / STEP);
+      raf = requestAnimationFrame(frame);
+    }
+    function stop() { cancelAnimationFrame(raf); raf = 0; last = null; acc = 0; }
+    function play() {
+      if (!raf && visible && !document.hidden && !motion.matches) raf = requestAnimationFrame(frame);
+    }
+    function restart() {
+      stop(); reset(); render(1);
+      root.classList.toggle("lnyd-still", motion.matches);
+      hint.textContent = motion.matches ? "tap to flip" : "drag · throw · tap to flip";
+      play();
+    }
+
+    /* Pointer */
+    function at(e) {
+      var r = root.getBoundingClientRect();
+      return { x: e.clientX - r.left, y: e.clientY - r.top };
+    }
+    card.addEventListener("pointerdown", function (e) {
+      if (!e.isPrimary || e.button !== 0) return;
+      dragged = false;
+      if (motion.matches) return;
+      var p = at(e), end = pts[SEGMENTS];
+      drag = { id: e.pointerId, x: p.x, y: p.y, sx: p.x, sy: p.y, ox: p.x - end.x, oy: p.y - end.y };
+      card.setPointerCapture(e.pointerId);
+    });
+    card.addEventListener("pointermove", function (e) {
+      if (!drag || e.pointerId !== drag.id) return;
+      var p = at(e);
+      drag.x = p.x; drag.y = p.y;
+      if (Math.hypot(p.x - drag.sx, p.y - drag.sy) >= TAP) dragged = true;
+    });
+    function release(e) {
+      if (!drag || e.pointerId !== drag.id) return;
+      var end = pts[SEGMENTS], vx = end.x - end.px, vy = end.y - end.py;
+      var k = Math.min(1, MAX_THROW / (Math.hypot(vx, vy) || 1));
+      end.px = end.x - vx * k; end.py = end.y - vy * k;
+      drag = null;
+    }
+    card.addEventListener("pointerup", release);
+    card.addEventListener("pointercancel", release);
+    card.addEventListener("lostpointercapture", release);
+
+    /* Tap, Enter and Space all arrive as click. Keyboard clicks have detail 0 */
+    card.addEventListener("click", function (e) {
+      if (dragged && e.detail !== 0) return;
+      card.classList.toggle("lnyd-flipped");
+      label();
+    });
+
+    /* Pause when unseen */
+    document.addEventListener("visibilitychange", function () {
+      if (document.hidden) stop(); else play();
+    });
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(function (en) {
+        visible = en[en.length - 1].isIntersecting;
+        if (visible) play(); else stop();
+      }).observe(root);
+    }
+    if ("ResizeObserver" in window) {
+      new ResizeObserver(function () {
+        if (root.clientWidth !== W || root.clientHeight !== H) restart();
+      }).observe(root);
+    }
+    if (motion.addEventListener) motion.addEventListener("change", restart);
+
+    root.classList.add("lnyd-on");
+    restart();
+  }
+
+  function init() { Array.prototype.forEach.call(document.querySelectorAll("[data-lnyd]"), setup); }
+  init();
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+})();
+</script>

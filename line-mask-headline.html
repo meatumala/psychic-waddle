@@ -1,0 +1,152 @@
+<!-- LINE-MASK HEADLINE REVEAL: paste this whole block into a custom code element -->
+<style>
+  .lmr-wrap {
+    /* ===== CUSTOMIZE ===== */
+    --lmr-font: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    --lmr-weight: 700;
+    --lmr-ink: #1d1c1a;
+    --lmr-accent: #d8432b;          /* your brand accent */
+    --lmr-bg: #f3f1ea;              /* use "transparent" to keep your site's background */
+    --lmr-size-min: 2rem;
+    --lmr-size-fluid: 11cqi;        /* % of the block's own width */
+    --lmr-size-max: 8rem;
+    --lmr-leading: 0.9;
+    --lmr-tracking: -0.035em;
+    --lmr-align: left;              /* left | center | right */
+    --lmr-padding: clamp(1.25rem, 5cqi, 4rem) 1rem;
+    --lmr-speed: 0.9s;
+    --lmr-stagger: 0.09s;
+    --lmr-delay: 0s;                /* wait before the first line */
+    --lmr-ease: cubic-bezier(0.16, 1, 0.3, 1);
+    /* ===================== */
+
+    container-type: inline-size;
+    box-sizing: border-box;
+    width: 100%;
+    background: var(--lmr-bg);
+  }
+
+  .lmr-wrap .lmr {
+    display: flex;                  /* stops the negative margins collapsing */
+    flex-direction: column;
+    margin: 0;
+    padding: var(--lmr-padding);
+    color: var(--lmr-ink);
+    font-family: var(--lmr-font);
+    font-size: clamp(var(--lmr-size-min), 7vw, var(--lmr-size-max));
+    font-weight: var(--lmr-weight);
+    line-height: var(--lmr-leading);
+    letter-spacing: var(--lmr-tracking);
+    text-align: var(--lmr-align);
+    text-transform: none;
+    overflow-wrap: break-word;
+  }
+
+  @supports (font-size: 1cqi) {
+    .lmr-wrap .lmr {
+      font-size: clamp(var(--lmr-size-min), var(--lmr-size-fluid), var(--lmr-size-max));
+    }
+  }
+
+  /* The mask. Padding gives descenders and accents room; margins cancel it out. */
+  .lmr-wrap .lmr-line {
+    display: block;
+    overflow: hidden;
+    padding: 0.12em 0.08em 0.22em;
+    margin: -0.12em -0.08em -0.22em;
+  }
+
+  .lmr-wrap .lmr-inner { display: block; }
+  .lmr-wrap .lmr-accent { color: var(--lmr-accent); }
+
+  /* Hidden state exists only once JavaScript has added .lmr-ready */
+  .lmr-wrap .lmr-ready .lmr-inner {
+    transform: translate3d(0, calc(100% + 0.4em), 0);
+  }
+
+  .lmr-wrap .lmr-ready.lmr-in .lmr-inner {
+    transform: translate3d(0, 0, 0);
+    transition: transform var(--lmr-speed) var(--lmr-ease);
+    transition-delay: calc(var(--lmr-delay) + var(--lmr-i, 0) * var(--lmr-stagger));
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .lmr-wrap .lmr .lmr-inner { transform: none !important; transition: none !important; }
+  }
+
+  @media print {
+    .lmr-wrap .lmr .lmr-inner { transform: none !important; transition: none !important; }
+  }
+</style>
+
+<!-- data-lmr-trigger: "scroll" or "load" -->
+<div class="lmr-wrap">
+  <h2 class="lmr" data-lmr-trigger="scroll">
+    <span class="lmr-line"><span class="lmr-inner">Show up</span></span>
+    <span class="lmr-line"><span class="lmr-inner"><span class="lmr-accent">consistently</span></span></span>
+    <span class="lmr-line"><span class="lmr-inner">and strategically</span></span>
+  </h2>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  function reveal(el) {
+    // Two frames, so the hidden state is painted before the transition starts
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () { el.classList.add("lmr-in"); });
+    });
+  }
+
+  function setup(el) {
+    if (el.__lmrDone) return;                 // safe if the script runs twice
+    el.__lmrDone = true;
+
+    var lines = el.querySelectorAll(".lmr-inner");
+    if (!lines.length) return;
+
+    // Screen readers get one normal sentence
+    var text = [];
+    Array.prototype.forEach.call(lines, function (line, i) {
+      text.push(line.textContent.trim());
+      line.style.setProperty("--lmr-i", i);
+      line.parentNode.setAttribute("aria-hidden", "true");
+    });
+    el.setAttribute("aria-label", text.join(" "));
+
+    var reduced = window.matchMedia &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduced) return;
+
+    var onScroll = el.getAttribute("data-lmr-trigger") !== "load";
+    if (onScroll && !("IntersectionObserver" in window)) return;
+
+    el.classList.add("lmr-ready");
+
+    if (!onScroll) {
+      reveal(el);
+      return;
+    }
+
+    var observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          reveal(el);
+          observer.disconnect();              // plays once
+        }
+      });
+    }, { threshold: 0.3 });
+    observer.observe(el);
+  }
+
+  function init() {
+    Array.prototype.forEach.call(document.querySelectorAll(".lmr-wrap .lmr"), setup);
+  }
+
+  init();
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  }
+})();
+</script>
